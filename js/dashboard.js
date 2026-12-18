@@ -177,7 +177,7 @@ function renderDetail(id) {
       <h3>Findings and meaning</h3><dl><dt>Findings</dt>${val(plan.findings)}<dt>Analysis</dt>${val(plan.analysis)}<dt>Implications</dt>${val(plan.implications)}<dt>Limitations</dt>${val(plan.limitations)}</dl>
       <h3>Deliverable checklist</h3>${checks ? `<ul>${checks}</ul>` : '<p class="note">No format chosen yet.</p>'}
       <h3>Self-check</h3><dl>${rubric}</dl>
-      <h3>Timeline and questions</h3><dl><dt>Start date</dt>${val(plan.start)}<dt>Weeks</dt>${val(plan.weeks)}<dt>Questions for advisor</dt>${val(plan.notes)}</dl>`;
+      <h3>Timeline and questions</h3><dl><dt>Start date</dt>${val(plan.start)}<dt>Questions for advisor</dt>${val(plan.notes)}</dl>`;
 
   // Already showing this student with feedback ready: refresh only the read-only parts,
   // so a professor's half-written feedback and focus are never lost.
