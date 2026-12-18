@@ -1,14 +1,14 @@
 // Content shared by the student guide and the professor dashboard.
 // Edit wording, checklists, criteria and milestones here.
- 
+
 export const FORMATS = {
   poster: {
     name: 'Festival poster',
     what: 'A research or pedagogy poster presented at the College of Education Research & Pedagogy Festival each spring. Accelerated Master\'s clinical teacher candidates are eligible to present.',
     best: 'You want to test a question in your own classroom and talk about it with an audience.',
     make: ['Your full project work: question, literature review, method, findings, analysis, implications, limitations', 'A poster on the festival template, with the completed festival checklist', 'An audio voiceover embedded in the final poster', 'An in-person presentation at the festival'],
-    extra: '<p class="note" style="margin-top:8px">The 2026 cycle, for reference. Confirm this year\'s dates on the College of Education website.</p><div class="fest"><div><b>Nov 21</b><span>Intent to Participate form due (previous fall)</span></div><div><b>Mar 9</b><span>Poster and checklist due for committee review</span></div><div><b>Mar 30</b><span>Committee feedback emailed to presenters</span></div><div><b>Apr 6</b><span>Final poster with embedded audio voiceover due</span></div><div><b>Apr 14</b><span>Festival, BLUU Ballroom</span></div></div><p class="note">Recommended poster content: title; background; purpose and research questions; methods; results showing whether your questions were answered; limitations; and how your findings are useful to others. Work with your Graduate Advisor or a faculty mentor, and plan for the intent form in the fall.</p>',
-    checks: ['Intent to Participate submitted', 'Advisor or faculty mentor confirmed', 'IRB question asked before collecting data', 'Full written project drafted', 'Poster drafted on the festival template', 'Festival checklist completed', 'Submitted for committee review', 'Committee feedback addressed', 'Audio voiceover embedded', 'Final poster submitted', 'Presented at the festival'],
+    extra: '<p style="margin-top:8px"><strong>Course deadlines:</strong> poster draft by early March; final project by mid-April.</p><p class="note">Festival deadlines, from the 2026 cycle, for reference. Confirm this year\'s festival dates on the College of Education website.</p><div class="fest"><div><b>Nov 21</b><span>Intent to Participate form due (previous fall)</span></div><div><b>Mar 9</b><span>Poster and checklist due for committee review</span></div><div><b>Mar 30</b><span>Committee feedback emailed to presenters</span></div><div><b>Apr 6</b><span>Final poster with embedded audio voiceover due</span></div><div><b>Apr 14</b><span>Festival, BLUU Ballroom</span></div></div><p class="note">Recommended poster content: title; background; purpose and research questions; methods; results showing whether your questions were answered; limitations; and how your findings are useful to others. Work with your Graduate Advisor or a faculty mentor, and plan for the intent form in the fall.</p>',
+    checks: ['Intent to Participate submitted', 'Advisor or faculty mentor confirmed', 'IRB question asked before collecting data', 'Full written project drafted', 'Poster draft on the festival template, by early March', 'Festival checklist completed', 'Submitted for committee review', 'Committee feedback addressed', 'Audio voiceover embedded', 'Final poster submitted', 'Presented at the festival'],
   },
   litrev: {
     name: 'Comprehensive literature review',
@@ -35,26 +35,29 @@ export const FORMATS = {
     checks: ['Teaching or learning need defined with research', 'Design goals written', 'Version 1 built', 'Privacy and district approval checked', 'Version 1 used in the classroom', 'Evaluation data collected', 'Version 2 built', 'Change log complete', 'Write-up complete', 'Final link submitted'],
   },
 };
- 
+
 export const formatName = (k) => FORMATS[k]?.name || (k === 'other' ? 'Other approved format' : '');
- 
+
 export const DATA = ['Pre/post assessment', 'Work samples scored with a rubric', 'Exit tickets', 'Observation notes or tallies', 'Student survey', 'Student reflections or interviews', 'Teaching journal', 'Mentor teacher feedback', 'Tool usage data', 'Search log (literature review)'];
- 
+
 export const PERMS = ['Mentor teacher agreed', 'Campus administrator informed or agreed', 'Advisor approved the plan', 'IRB question asked and answered', 'District research policy checked'];
- 
+
 export const RUB = ['My question is focused, open, and answerable in my timeframe.', 'My literature review synthesizes credible, current sources by theme.', 'My implementation is described clearly enough for someone to repeat it.', 'My evidence lines up with my research question.', 'My findings are reported honestly, including surprises.', 'My analysis explains how I made sense of the evidence and connects it to the literature.', 'My implications give teachers specific, practical advice tied to my findings.', 'My limitations are named honestly, with ideas for future work.', 'I protected student privacy and had the permissions I needed.', 'My work is polished: clear writing, APA 7, accessible design.'];
 export const RLV = ['Not yet', 'Getting there', 'Ready'];
- 
-// [week (out of 15, scaled to the semester length), milestone, note]
-export const MS = [[1, 'Choose your format and meet your advisor', 'Bring two or three topic ideas, and leave with an approved direction.'], [2, 'Draft your research question', 'Use the question builder and get feedback.'], [3, 'Search the literature', 'Fill in your synthesis matrix as you read.'], [4, 'Finalize your implementation plan and permissions', 'Mentor teacher, campus, advisor. Ask about IRB before collecting any data.'], [5, 'Draft the literature review', 'Organize it by theme.'], [6, 'Begin implementation and data collection', 'Tool: start using version 1 in your classroom. Literature review: run and log your search.'], [10, 'Finish data collection', 'Tool: revise into version 2.'], [11, 'Analyze your evidence', 'Code themes, compare scores, connect to the literature.'], [12, 'Draft findings, analysis, implications and limitations', ''], [13, 'Send a full draft to your advisor', ''], [14, 'Revise and polish', 'APA 7, accessibility and a privacy check.'], [15, 'Submit and present', '']];
- 
+
+// [position, milestone, note, fixed date]. Positions 1-15 are spread from the student's start date to the
+// mid-April due date; for the festival poster, position 11 is pinned to the early-March poster draft.
+export const DUE = { m: 3, d: 15, label: 'Mid-April' }, DRAFT = { m: 2, d: 2, label: 'Early March' };
+export const MS = [[1, 'Choose your format and meet your advisor', 'Bring two or three topic ideas, and leave with an approved direction.'], [2, 'Draft your research question', 'Use the question builder and get feedback.'], [3, 'Search the literature', 'Fill in your synthesis matrix as you read.'], [4, 'Finalize your implementation plan and permissions', 'Mentor teacher, campus, advisor. Ask about IRB before collecting any data.'], [5, 'Draft the literature review', 'Organize it by theme.'], [6, 'Begin implementation and data collection', 'Tool: start using version 1 in your classroom. Literature review: run and log your search.'], [10, 'Finish data collection', 'Tool: revise into version 2.'], [11, 'Analyze your evidence', 'Code themes, compare scores, connect to the literature.'], [12, 'Draft findings, analysis, implications and limitations', ''], [13, 'Send a full draft to your advisor', ''], [14, 'Revise and polish', 'APA 7, accessibility and a privacy check.'], [15, 'Submit your final project', 'All projects are due by mid-April. Your course calendar gives the exact date.', 'due']];
+export const MS_POSTER = [[1, 'Choose your format and meet your advisor', 'Confirm your festival Intent to Participate form was submitted in the fall.'], [2, 'Draft your research question', 'Use the question builder and get feedback.'], [3, 'Search the literature', 'Fill in your synthesis matrix as you read.'], [4, 'Finalize your implementation plan and permissions', 'Mentor teacher, campus, advisor. Ask about IRB before collecting any data.'], [5, 'Draft the literature review', 'Organize it by theme. You will condense it for the poster.'], [6, 'Begin implementation and data collection', 'Start early: your poster draft is due in early March.'], [8, 'Finish data collection', ''], [9, 'Analyze your evidence', 'Code themes, compare scores, connect to the literature.'], [10, 'Draft findings, analysis, implications and limitations', 'Lay them out on the festival poster template.'], [11, 'Poster draft due', 'Finish your poster draft by early March, with the festival checklist. Your course calendar gives the exact date.', 'draft'], [13, 'Revise from feedback', 'Address advisor and committee feedback, and record your audio voiceover.'], [14, 'Finish the full written project', 'APA 7 and a privacy check.'], [15, 'Submit your final project and present', 'All projects are due by mid-April. Your course calendar gives the exact date.', 'due']];
+
 export const STAGES = [['Research question', 'A focused, open question'], ['Literature review', 'Sources synthesized by theme'], ['Implementation', 'Plan, evidence, permissions'], ['Findings and meaning', 'Findings, analysis, implications, limits']];
- 
+
 // Feedback can be tagged to a part of the plan.
 export const SECTIONS = { general: 'General', question: 'Research question', literature: 'Literature review', implementation: 'Implementation', findings: 'Findings and meaning', deliverable: 'Deliverable' };
- 
+
 export const BLANK = { v: 1, name: '', format: '', topic: '', rq1: '', rq2: '', why: '', sources: [], themes: '', path: '', context: '', plan: '', data: [], perms: [], findings: '', analysis: '', implications: '', limitations: '', checks: {}, rubric: {}, start: '', weeks: 15, notes: '' };
- 
+
 export const normalize = (d) => {
   const s = { ...structuredClone(BLANK), ...(d || {}) };
   if (!Array.isArray(s.sources)) s.sources = [];
@@ -64,9 +67,9 @@ export const normalize = (d) => {
   if (!s.rubric || typeof s.rubric !== 'object') s.rubric = {};
   return s;
 };
- 
+
 const filled = (s) => String(s || '').trim().length >= 15;
- 
+
 // Returns [question, literature, implementation, findings], each 0–1.
 export function progress(s) {
   s = normalize(s);
@@ -78,4 +81,3 @@ export function progress(s) {
   return [rq, lit, im, fi];
 }
 export const overall = (s) => Math.round(progress(s).reduce((a, b) => a + b, 0) / 4 * 100);
- 
