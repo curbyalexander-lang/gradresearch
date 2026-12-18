@@ -102,3 +102,12 @@ firestore.rules       Database security rules (paste into Firebase)
 firebase.json         Used only by the rules tests
 package.json, tests/  Rules tests (optional)
 ```
+
+## Syncing with Docket (administrator only)
+
+Administrators see a **Docket** tab on the dashboard. Professors never see it.
+
+- **Send classes to Docket:** pick a class, or all classes, and download the file. In Docket, press **Import** and choose it. Each class shows up on Docket's Teaching tab as a course, with its enrolled students and their project format, progress and research question (open a student's record to see it). Importing again updates the same course without touching attendance, submissions or notes.
+- **Bring classes in from Docket:** press **Export** in Docket, then choose that file on the Docket tab. Pick which courses to bring in and which class each one goes to (or create a new one). Students are matched by email. You'll see who joins, who has no account yet, and who is in the class here but not on the Docket roster, before anything is saved.
+
+This needs the updated `docket.html` that handles files from this site.
