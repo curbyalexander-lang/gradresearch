@@ -151,6 +151,22 @@ test('professor cannot edit a student\'s plan or profile', async () => {
   await assertFails(updateDoc(doc(as(PA), 'plans', S1), { rq1: 'changed' }));
   await assertFails(updateDoc(doc(as(PA), 'users', S1), { name: 'changed' }));
 });
+test('professor can remove their own student from their class', async () => {
+  await assertSucceeds(updateDoc(doc(as(PA), 'users', S1), { classId: '', professorId: '' }));
+  await assertSucceeds(updateDoc(doc(as(PA), 'plans', S1), { classId: '', professorId: '' }));
+});
+test('professor cannot remove another professor\'s student', async () => {
+  await assertFails(updateDoc(doc(as(PA), 'users', S2), { classId: '', professorId: '' }));
+  await assertFails(updateDoc(doc(as(PA), 'plans', S2), { classId: '', professorId: '' }));
+});
+test('professor cannot move a student into another class or change anything else', async () => {
+  await assertFails(updateDoc(doc(as(PA), 'users', S1), { classId: CLOSED, professorId: PA }));
+  await assertFails(updateDoc(doc(as(PA), 'users', S1), { classId: '', professorId: '', name: 'x' }));
+  await assertFails(updateDoc(doc(as(PA), 'plans', S1), { classId: '', professorId: '', rq1: 'x' }));
+});
+test('pending users cannot remove students', async () => {
+  await assertFails(updateDoc(doc(as(PEND), 'users', S1), { classId: '', professorId: '' }));
+});
 test('pending professor sees no students', async () => {
   await assertFails(getDocs(query(collection(as(PEND), 'plans'), where('professorId', '==', PEND))));
   await assertFails(getDoc(doc(as(PEND), 'plans', S1)));
