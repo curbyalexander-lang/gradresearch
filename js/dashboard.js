@@ -3,14 +3,14 @@
 import {
   db, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
   onSnapshot, serverTimestamp, writeBatch,
-} from './firebase.js?v=5';
-import { $, esc, watchSession, renderAccount, openAuth, friendly, fmtDate, tsDate } from './common.js?v=5';
-import { FORMATS, formatName, STAGES, SECTIONS, RUB, RLV, progress, overall, normalize } from './guide-data.js?v=5';
+} from './firebase.js?v=6';
+import { $, esc, watchSession, renderAccount, openAuth, friendly, fmtDate, tsDate } from './common.js?v=6';
+import { FORMATS, formatName, STAGES, SECTIONS, RUB, RLV, progress, overall, normalize } from './guide-data.js?v=6';
 
 let me = null, isAdmin = false, started = false;
 const users = {}, plans = {}, classes = {};
 let unsubs = [], fbUnsub = null, fbFor = null;
-const VIEWS = ['vStudents', 'vDetail', 'vClasses', 'vPeople'];
+const VIEWS = ['vStudents', 'vDetail', 'vClasses', 'vPeople', 'vDocket'];
 
 const showErr = (e) => { $('dErr').textContent = e ? friendly(e) : ''; };
 
@@ -84,7 +84,7 @@ addEventListener('hashchange', route);
 function route() {
   if (!started) return;
   let h = location.hash.slice(1) || 'students';
-  if (h === 'people' && !isAdmin) h = 'students';
+  if ((h === 'people' || h === 'docket') && !isAdmin) h = 'students';
   const detail = h.startsWith('student-') ? h.slice(8) : null;
   VIEWS.forEach((v) => { $(v).hidden = true; });
   document.querySelectorAll('.dtabs a').forEach((a) => { if (a.dataset.v === (detail ? 'students' : h)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -93,6 +93,7 @@ function route() {
     fbUnsub?.(); fbUnsub = null; fbFor = null;
     if (h === 'classes') { $('vClasses').hidden = false; renderClasses(); }
     else if (h === 'people') { $('vPeople').hidden = false; renderPeople(); }
+    else if (h === 'docket') { $('vDocket').hidden = false; renderDocket(); }
     else { $('vStudents').hidden = false; renderStudents(); }
   }
   const pend = Object.values(users).filter((u) => u.role === 'pending').length;
@@ -340,4 +341,164 @@ $('peopleBody').addEventListener('change', async (e) => {
     const ok = await moveStudent(t.dataset.cls, t.value, $('peopleMsg'));
     if (ok) $('peopleMsg').textContent = `${users[t.dataset.cls]?.name || 'Student'} moved to ${classLabel(t.value)}.`;
   }
+});
+
+/* ---------- Docket sync (administrator only) ----------
+   Export: each class becomes a Docket course (id "grt-<join code>") with its students on the roster.
+   Import: a Docket backup or course file; each course is matched to a class here, and students are
+   matched by email. Nothing is written until the administrator presses Apply. */
+const lc = (x) => String(x || '').trim().toLowerCase();
+const dkLabel = (c) => (c.code ? `${c.code} · ${c.name}` : c.name || 'Untitled course');
+let dkData = null;
+
+function renderDocket() {
+  if (!isAdmin) return;
+  const sel = $('dkExpClass'), cur = sel.value;
+  const list = Object.values(classes).sort((a, b) => a.name.localeCompare(b.name));
+  sel.innerHTML = `<option value="_all">All classes (${list.length})</option>` + list.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}${c.term ? ' · ' + esc(c.term) : ''}</option>`).join('');
+  if (cur && [...sel.options].some((o) => o.value === cur)) sel.value = cur;
+  if (dkData) renderDkPreview();
+}
+
+function deadlineYear(term) {
+  const m = String(term || '').match(/(20\d\d)/);
+  if (m) return +m[1];
+  const d = new Date();
+  return d.getMonth() <= 3 ? d.getFullYear() : d.getFullYear() + 1;
+}
+
+function classToCourse(c) {
+  const [code, ...rest] = c.name.includes(' · ') ? c.name.split(' · ') : ['', c.name];
+  const yr = deadlineYear(c.term);
+  const roster = students().filter((s) => s.classId === c.id).map((s) => {
+    const plan = s.plan ? normalize(s.plan) : null;
+    return { id: 'grt-' + s.id, name: s.name, email: s.email, notes: '',
+      grt: { format: formatName(plan?.format) || '', progress: plan ? overall(plan) : 0, question: plan?.rq1 || '', updated: fmtDate(s.plan?.updatedAt) || '' } };
+  });
+  const hasPoster = roster.some((r) => r.grt.format === formatName('poster'));
+  const assignments = [{ id: `grt-${c.id}-final`, title: 'Graduate project due', due: `${yr}-04-15`, time: '', notes: 'All graduate projects are due by mid-April.', taskId: null }];
+  if (hasPoster) assignments.unshift({ id: `grt-${c.id}-poster`, title: 'Festival poster draft (poster projects)', due: `${yr}-03-02`, time: '', notes: 'Research & Pedagogy Festival poster drafts are due in early March.', taskId: null });
+  const course = { id: 'grt-' + c.id, code: code.trim(), name: rest.join(' · ').trim() || c.name, roster, assignments, grtClass: c.id };
+  if (c.term) course.term = c.term;
+  return course;
+}
+
+$('dkExport').addEventListener('click', () => {
+  const v = $('dkExpClass').value;
+  const list = v === '_all' ? Object.values(classes) : [classes[v]].filter(Boolean);
+  if (!list.length) { $('dkExpMsg').textContent = 'There are no classes to send yet.'; return; }
+  const courses = list.map(classToCourse);
+  const data = { version: 1, kind: 'grt-courses', source: 'Graduate Project Guide', exportedAt: new Date().toISOString(), items: [], courses };
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const d = new Date();
+  a.download = `docket-graduate-projects-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  const n = courses.reduce((t, c) => t + c.roster.length, 0);
+  $('dkExpMsg').textContent = `Downloaded ${courses.length} class${courses.length === 1 ? '' : 'es'} with ${n} student${n === 1 ? '' : 's'}. In Docket, press Import and choose this file.`;
+});
+
+$('dkFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  $('dkErr').textContent = ''; $('dkPreview').innerHTML = ''; dkData = null;
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const courses = (Array.isArray(d?.courses) ? d.courses : []).filter((c) => c && !c.archived && Array.isArray(c.roster));
+    if (!courses.length) throw new Error('This file has no Docket courses in it. Export it from Docket after adding a course on the Teaching tab.');
+    dkData = { courses: courses.map((c) => ({ c, include: null, target: null, removeOthers: false })) };
+    renderDkPreview();
+  } catch (x) { $('dkErr').textContent = x instanceof SyntaxError ? 'That file isn\'t a Docket export.' : x.message; }
+});
+
+function dkDefaultTarget(c) {
+  if (/^grt-/.test(c.id) && classes[c.id.slice(4)]) return c.id.slice(4);
+  if (c.grtClass && classes[c.grtClass]) return c.grtClass;
+  const lab = lc(dkLabel(c));
+  const hit = Object.values(classes).find((k) => lc(k.name) === lab || (lc(k.name) === lc(c.name) && lc(k.term) === lc(c.term)));
+  return hit ? hit.id : '_new';
+}
+
+function dkPlan(entry) {
+  const c = entry.c, target = entry.target;
+  const byEmail = {};
+  Object.values(users).forEach((u) => { if (u.email) byEmail[lc(u.email)] = u; });
+  const join = [], already = [], staff = [], missing = [];
+  const seen = new Set();
+  c.roster.forEach((r) => {
+    const u = byEmail[lc(r.email)];
+    if (!u) { missing.push(r); return; }
+    seen.add(u.id);
+    if (STAFF.has(u.role)) staff.push(u);
+    else if (target !== '_new' && u.classId === target) already.push(u);
+    else join.push(u);
+  });
+  const others = target === '_new' ? [] : students().filter((s) => s.classId === target && !seen.has(s.id));
+  return { join, already, staff, missing, others };
+}
+
+function renderDkPreview() {
+  const box = $('dkPreview');
+  if (!dkData) { box.innerHTML = ''; return; }
+  const cls = Object.values(classes).sort((a, b) => a.name.localeCompare(b.name));
+  box.innerHTML = dkData.courses.map((e, i) => {
+    if (e.target === null) e.target = dkDefaultTarget(e.c);
+    if (e.include === null) e.include = e.target !== '_new' || dkData.courses.length === 1;
+    const p = dkPlan(e);
+    const names = (l, f = (u) => u.name || u.email) => l.map((u) => esc(f(u))).join(', ');
+    const move = p.join.map((u) => esc(u.name || u.email) + (u.classId ? ` <small>(moves from ${esc(classLabel(u.classId))})</small>` : '')).join(', ');
+    return `<article class="dk ${e.include ? '' : 'off'}" data-dk="${i}">
+      <label class="dk-h"><input type="checkbox" data-dkinc ${e.include ? 'checked' : ''}> <b>${esc(dkLabel(e.c))}</b>${e.c.term ? ' · ' + esc(e.c.term) : ''} <small>${e.c.roster.length} on the Docket roster</small></label>
+      <div class="ctl"><div><label>Class here</label><select data-dktarget>
+        <option value="_new" ${e.target === '_new' ? 'selected' : ''}>Create a new class: ${esc(dkLabel(e.c))}</option>
+        ${cls.map((k) => `<option value="${esc(k.id)}" ${e.target === k.id ? 'selected' : ''}>${esc(k.name)}${k.term ? ' · ' + esc(k.term) : ''}</option>`).join('')}
+      </select></div></div>
+      <ul class="dk-l">
+        <li><b>Will join this class (${p.join.length}):</b> ${move || 'None'}</li>
+        ${p.already.length ? `<li><b>Already in it (${p.already.length}):</b> ${names(p.already)}</li>` : ''}
+        ${p.missing.length ? `<li><b>No account yet (${p.missing.length}):</b> ${names(p.missing, (r) => `${r.name}${r.email ? ' <' + r.email + '>' : ''}`)}. They need to sign up and enter the class code.</li>` : ''}
+        ${p.staff.length ? `<li><b>Skipped, staff accounts (${p.staff.length}):</b> ${names(p.staff)}</li>` : ''}
+        ${p.others.length ? `<li><b>In this class here but not on the Docket roster (${p.others.length}):</b> ${names(p.others)}
+          <label class="dk-rm"><input type="checkbox" data-dkrm ${e.removeOthers ? 'checked' : ''}> Remove them from the class</label></li>` : ''}
+      </ul></article>`;
+  }).join('') + `<div class="acts"><button type="button" id="dkApply">Apply changes</button><button type="button" class="ghost" id="dkCancel">Cancel</button></div><p class="note" id="dkMsg" aria-live="polite"></p>`;
+}
+
+$('dkPreview').addEventListener('change', (e) => {
+  const art = e.target.closest('[data-dk]'); if (!art || !dkData) return;
+  const entry = dkData.courses[+art.dataset.dk];
+  if (e.target.matches('[data-dkinc]')) entry.include = e.target.checked;
+  if (e.target.matches('[data-dktarget]')) { entry.target = e.target.value; entry.include = true; }
+  if (e.target.matches('[data-dkrm]')) entry.removeOthers = e.target.checked;
+  renderDkPreview();
+});
+
+$('dkPreview').addEventListener('click', async (e) => {
+  if (e.target.id === 'dkCancel') { dkData = null; $('dkFile').value = ''; renderDkPreview(); return; }
+  if (e.target.id !== 'dkApply' || !dkData) return;
+  const btn = e.target; btn.disabled = true;
+  const msg = $('dkMsg');
+  let made = 0, moved = 0, removed = 0, failed = 0;
+  try {
+    for (const entry of dkData.courses.filter((x) => x.include)) {
+      const p = dkPlan(entry);
+      let target = entry.target;
+      if (target === '_new') {
+        msg.textContent = `Creating ${dkLabel(entry.c)}…`;
+        let code = '';
+        for (let i = 0; i < 5 && !code; i++) { const c = newCode(); if (!(await getDoc(doc(db, 'classes', c))).exists()) code = c; }
+        if (!code) throw new Error('Couldn\'t create a class code. Try again.');
+        await setDoc(doc(db, 'classes', code), { name: dkLabel(entry.c), term: String(entry.c.term || ''), professorId: me.id, professorName: me.name, open: true, createdAt: serverTimestamp() });
+        classes[code] = { id: code, name: dkLabel(entry.c), term: String(entry.c.term || ''), professorId: me.id, professorName: me.name, open: true };
+        target = code; made++;
+      }
+      for (const u of p.join) { msg.textContent = `Adding ${u.name || u.email}…`; if (await moveStudent(u.id, target)) moved++; else failed++; }
+      if (entry.removeOthers) for (const s of p.others) { if (await moveStudent(s.id, '')) removed++; else failed++; }
+    }
+    msg.textContent = `Done. ${made ? `Created ${made} class${made === 1 ? '' : 'es'}. ` : ''}${moved} student${moved === 1 ? '' : 's'} added${removed ? `, ${removed} removed` : ''}.${failed ? ` ${failed} change${failed === 1 ? '' : 's'} failed; try again.` : ''}`;
+    dkData = null; $('dkFile').value = '';
+    $('dkPreview').innerHTML = `<p class="note">${esc(msg.textContent)}</p>`;
+  } catch (x) { msg.textContent = friendly(x); btn.disabled = false; }
 });
