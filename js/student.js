@@ -1,7 +1,7 @@
 // Student guide: format finder, question builder, timeline, and the account-backed planner.
-import { db, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, serverTimestamp } from './firebase.js?v=7';
-import { $, esc, watchSession, renderAccount, openAuth, getClass, friendly, fmtDate, tsDate } from './common.js?v=7';
-import { FORMATS, formatName, DATA, PERMS, RUB, RLV, MS, MS_POSTER, DUE, DRAFT, STAGES, SECTIONS, normalize, progress } from './guide-data.js?v=7';
+import { db, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, serverTimestamp } from './firebase.js?v=8';
+import { $, esc, watchSession, renderAccount, openAuth, getClass, friendly, fmtDate, tsDate } from './common.js?v=8';
+import { FORMATS, formatName, DATA, PERMS, RUB, RLV, MS, MS_POSTER, DUE, DRAFT, STAGES, SECTIONS, normalize, progress } from './guide-data.js?v=8';
 
 let state = normalize();
 let session = { user: null, profile: null };

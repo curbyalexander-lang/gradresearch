@@ -3,9 +3,9 @@
 import {
   db, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
   onSnapshot, serverTimestamp, writeBatch,
-} from './firebase.js?v=7';
-import { $, esc, watchSession, renderAccount, openAuth, friendly, fmtDate, tsDate } from './common.js?v=7';
-import { FORMATS, formatName, STAGES, SECTIONS, RUB, RLV, progress, overall, normalize } from './guide-data.js?v=7';
+} from './firebase.js?v=8';
+import { $, esc, watchSession, renderAccount, openAuth, friendly, fmtDate, tsDate } from './common.js?v=8';
+import { FORMATS, formatName, STAGES, SECTIONS, RUB, RLV, progress, overall, normalize } from './guide-data.js?v=8';
 
 let me = null, isAdmin = false, started = false;
 const users = {}, plans = {}, classes = {};
@@ -516,14 +516,15 @@ function renderClassView(id) {
   const avg = list.length ? Math.round(list.reduce((t, s) => t + overall(s.plan), 0) / list.length) : 0;
   const idle = list.filter((s) => overall(s.plan) === 0).length;
   const week = list.filter((s) => daysAgo(s.plan?.updatedAt) <= 7).length;
+  const canRemove = isAdmin || c.professorId === me.id;
   el.innerHTML = `<a class="back" href="#classes">← All classes</a>
     <div class="clhead"><div><h2>${esc(c.name)}</h2><p class="note">${[c.term, isAdmin ? c.professorName : '', c.open ? 'Open to new students' : 'Closed to new students'].filter(Boolean).map(esc).join(' · ')}</p></div>
       <div class="clcode"><span>Join code</span><div class="code">${esc(c.id)}</div></div></div>
     <div class="figs"><div><b>${list.length}</b><span>Students</span></div><div><b>${avg}%</b><span>Average progress</span></div><div><b class="${idle ? 'hot' : ''}">${idle}</b><span>Not started</span></div><div><b>${week}</b><span>Worked on it this week</span></div></div>
     <div class="acts" style="margin:0 0 14px"><button type="button" class="ghost" id="clCopy">Copy join code</button>${list.length ? '<button type="button" class="ghost" id="clCsv">Download CSV</button>' : ''}</div>
-    ${list.length ? `<div class="scroll"><table class="stack dt"><thead><tr><th>Student</th><th>Format</th><th>Overall</th><th>Parts</th><th>Last updated</th>${isAdmin ? '<th></th>' : ''}</tr></thead><tbody id="clBody">${list.map((s) => {
+    ${list.length ? `<div class="scroll"><table class="stack dt"><thead><tr><th>Student</th><th>Format</th><th>Overall</th><th>Parts</th><th>Last updated</th>${canRemove ? '<th></th>' : ''}</tr></thead><tbody id="clBody">${list.map((s) => {
       const p = progress(s.plan), o = overall(s.plan);
-      return `<tr class="row" tabindex="0" data-id="${esc(s.id)}"><td data-l="Student"><strong>${esc(s.name)}</strong><small>${esc(s.email)}</small></td><td data-l="Format">${esc(formatName(s.plan?.format) || '—')}</td><td data-l="Overall"><div class="pbar"><b>${o}%</b><div class="bar"><i style="width:${o}%"></i></div></div></td><td data-l="Parts"><div class="mini">${p.map((x, i) => `<i title="${esc(STAGES[i][0])}: ${Math.round(x * 100)}%"><span style="height:${Math.round(x * 100)}%"></span></i>`).join('')}</div></td><td data-l="Last updated">${esc(s.plan?.updatedAt ? fmtDate(s.plan.updatedAt) : 'Not started')}</td>${isAdmin ? `<td><button type="button" class="ghost" data-rm="${esc(s.id)}">Remove from class</button></td>` : ''}</tr>`;
+      return `<tr class="row" tabindex="0" data-id="${esc(s.id)}"><td data-l="Student"><strong>${esc(s.name)}</strong><small>${esc(s.email)}</small></td><td data-l="Format">${esc(formatName(s.plan?.format) || '—')}</td><td data-l="Overall"><div class="pbar"><b>${o}%</b><div class="bar"><i style="width:${o}%"></i></div></div></td><td data-l="Parts"><div class="mini">${p.map((x, i) => `<i title="${esc(STAGES[i][0])}: ${Math.round(x * 100)}%"><span style="height:${Math.round(x * 100)}%"></span></i>`).join('')}</div></td><td data-l="Last updated">${esc(s.plan?.updatedAt ? fmtDate(s.plan.updatedAt) : 'Not started')}</td>${canRemove ? `<td><button type="button" class="ghost" data-rm="${esc(s.id)}">Remove from class</button></td>` : ''}</tr>`;
     }).join('')}</tbody></table></div><p class="err" id="clErr" role="alert"></p>`
     : `<p class="note">No students have joined yet. Give them the join code <b>${esc(c.id)}</b>; they enter it in their planner on the guide page.</p>`}`;
   $('clCopy').onclick = async (e) => { try { await navigator.clipboard.writeText(c.id); e.target.textContent = 'Copied'; } catch { e.target.textContent = c.id; } };
