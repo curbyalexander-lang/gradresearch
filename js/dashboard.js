@@ -3,14 +3,15 @@
 import {
   db, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
   onSnapshot, serverTimestamp, writeBatch,
-} from './firebase.js?v=6';
-import { $, esc, watchSession, renderAccount, openAuth, friendly, fmtDate, tsDate } from './common.js?v=6';
-import { FORMATS, formatName, STAGES, SECTIONS, RUB, RLV, progress, overall, normalize } from './guide-data.js?v=6';
+} from './firebase.js?v=7';
+import { $, esc, watchSession, renderAccount, openAuth, friendly, fmtDate, tsDate } from './common.js?v=7';
+import { FORMATS, formatName, STAGES, SECTIONS, RUB, RLV, progress, overall, normalize } from './guide-data.js?v=7';
 
 let me = null, isAdmin = false, started = false;
 const users = {}, plans = {}, classes = {};
 let unsubs = [], fbUnsub = null, fbFor = null;
-const VIEWS = ['vStudents', 'vDetail', 'vClasses', 'vPeople', 'vDocket'];
+const VIEWS = ['vStudents', 'vDetail', 'vClasses', 'vClass', 'vPeople', 'vDocket'];
+let backTo = 'students';
 
 const showErr = (e) => { $('dErr').textContent = e ? friendly(e) : ''; };
 
@@ -86,11 +87,14 @@ function route() {
   let h = location.hash.slice(1) || 'students';
   if ((h === 'people' || h === 'docket') && !isAdmin) h = 'students';
   const detail = h.startsWith('student-') ? h.slice(8) : null;
+  const clsView = h.startsWith('class-') ? h.slice(6) : null;
   VIEWS.forEach((v) => { $(v).hidden = true; });
-  document.querySelectorAll('.dtabs a').forEach((a) => { if (a.dataset.v === (detail ? 'students' : h)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.dtabs a').forEach((a) => { if (a.dataset.v === (detail ? (backTo.startsWith('class-') ? 'classes' : 'students') : clsView ? 'classes' : h)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (detail) { $('vDetail').hidden = false; renderDetail(detail); }
+  else if (clsView) { fbUnsub?.(); fbUnsub = null; fbFor = null; backTo = h; $('vClass').hidden = false; renderClassView(clsView); }
   else {
     fbUnsub?.(); fbUnsub = null; fbFor = null;
+    backTo = 'students';
     if (h === 'classes') { $('vClasses').hidden = false; renderClasses(); }
     else if (h === 'people') { $('vPeople').hidden = false; renderPeople(); }
     else if (h === 'docket') { $('vDocket').hidden = false; renderDocket(); }
@@ -149,26 +153,27 @@ const openRow = (e) => { const r = e.target.closest('tr.row'); if (r && (e.type 
 $('stuBody').addEventListener('click', openRow);
 $('stuBody').addEventListener('keydown', openRow);
 
-$('csvBtn').addEventListener('click', () => {
+$('csvBtn').addEventListener('click', () => downloadCsv(filtered(), 'graduate-projects'));
+function downloadCsv(list, base) {
   const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = [['Name', 'Email', 'Class', 'Format', 'Overall %', ...STAGES.map((s) => s[0] + ' %'), 'Sources', 'Last updated', 'Research question']];
-  filtered().forEach((s) => {
+  list.forEach((s) => {
     const p = progress(s.plan);
     rows.push([s.name, s.email, classLabel(s.classId), formatName(s.plan?.format), overall(s.plan), ...p.map((x) => Math.round(x * 100)), (s.plan?.sources || []).filter((x) => x?.c).length, fmtDate(s.plan?.updatedAt), s.plan?.rq1 || '']);
   });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
-  a.download = `graduate-projects-${new Date().toLocaleDateString('en-CA')}.csv`;
+  a.download = `${base}-${new Date().toLocaleDateString('en-CA')}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
+}
 
 /* ---------- one student ---------- */
 const val = (v) => (String(v ?? '').trim() ? `<dd>${esc(v)}</dd>` : '<dd class="empty">Not yet</dd>');
 function renderDetail(id) {
   const s = students().find((x) => x.id === id);
   const el = $('vDetail');
-  if (!s) { el.innerHTML = '<a class="back" href="#students">← All students</a><p>This student isn\'t in your classes, or the list is still loading.</p>'; return; }
+  if (!s) { el.innerHTML = `<a class="back" href="#${backTo}">← ${backTo.startsWith('class-') ? 'Back to ' + esc(classes[backTo.slice(6)]?.name || 'class') : 'All students'}</a><p>This student isn\'t in your classes, or the list is still loading.</p>`; return; }
   const plan = s.plan ? normalize(s.plan) : null, p = progress(plan), o = overall(plan);
   const f = FORMATS[plan?.format];
   const checks = f ? f.checks.map((x, i) => { const done = (plan.checks[plan.format] || []).includes(i); return `<li class="${done ? '' : 'no'}">${done ? '✓' : '○'} ${esc(x)}</li>`; }).join('') : '';
@@ -194,7 +199,7 @@ function renderDetail(id) {
     return;
   }
 
-  el.innerHTML = `<div id="dShell" data-id="${esc(id)}" data-has-plan="${!!plan}"><a class="back" href="#students">← All students</a>
+  el.innerHTML = `<div id="dShell" data-id="${esc(id)}" data-has-plan="${!!plan}"><a class="back" href="#${backTo}">← ${backTo.startsWith('class-') ? 'Back to ' + esc(classes[backTo.slice(6)]?.name || 'class') : 'All students'}</a>
   <div class="dhero"><div><h2>${esc(s.name)}</h2><p id="dSubLine">${sub}</p></div>
   ${isAdmin ? `<form id="moveForm" class="ctl" style="margin:0"><div><label for="moveSel">Move to class</label><select id="moveSel"><option value="">No class</option>${Object.values(classes).sort((a, b) => a.name.localeCompare(b.name)).map((c) => `<option value="${esc(c.id)}" ${c.id === s.classId ? 'selected' : ''}>${esc(classLabel(c.id))}</option>`).join('')}</select></div><div class="ctl-btn"><button type="submit" class="ghost">Move</button></div></form>` : ''}</div>
   <div class="stages" id="dStages">${stages}</div>
@@ -281,10 +286,10 @@ function renderClasses() {
   const count = {};
   students().forEach((s) => { if (s.classId) count[s.classId] = (count[s.classId] || 0) + 1; });
   const list = Object.values(classes).sort((a, b) => (tsDate(b.createdAt)?.getTime() || Date.now()) - (tsDate(a.createdAt)?.getTime() || Date.now()));
-  $('classList').innerHTML = list.length ? list.map((c) => `<article class="${c.open ? '' : 'closed'}"><h3>${esc(c.name)}</h3><p>${esc(c.term || '')}${isAdmin ? (c.term ? ' · ' : '') + esc(c.professorName) : ''}</p>
+  $('classList').innerHTML = list.length ? list.map((c) => `<article class="${c.open ? '' : 'closed'}"><h3><a href="#class-${esc(c.id)}">${esc(c.name)}</a></h3><p>${esc(c.term || '')}${isAdmin ? (c.term ? ' · ' : '') + esc(c.professorName) : ''}</p>
     <div class="code" aria-label="Join code">${esc(c.id)}</div>
     <p>${count[c.id] || 0} student${count[c.id] === 1 ? '' : 's'} · ${c.open ? 'Open to new students' : 'Closed to new students'}</p>
-    <div class="acts"><button type="button" class="ghost" data-copy="${esc(c.id)}">Copy code</button><button type="button" class="ghost" data-toggle="${esc(c.id)}">${c.open ? 'Close to new students' : 'Reopen'}</button>${isAdmin ? `<button type="button" class="ghost" data-delc="${esc(c.id)}">Delete</button>` : ''}</div>
+    <div class="acts"><a class="btn" href="#class-${esc(c.id)}">View students</a><button type="button" class="ghost" data-copy="${esc(c.id)}">Copy code</button><button type="button" class="ghost" data-toggle="${esc(c.id)}">${c.open ? 'Close to new students' : 'Reopen'}</button>${isAdmin ? `<button type="button" class="ghost" data-delc="${esc(c.id)}">Delete</button>` : ''}</div>
     <p class="err" data-cerr="${esc(c.id)}" role="alert"></p></article>`).join('') : '<p class="note">No classes yet. Create one above, then give its code to your students.</p>';
 }
 $('classList').addEventListener('click', async (e) => {
@@ -502,3 +507,39 @@ $('dkPreview').addEventListener('click', async (e) => {
     $('dkPreview').innerHTML = `<p class="note">${esc(msg.textContent)}</p>`;
   } catch (x) { msg.textContent = friendly(x); btn.disabled = false; }
 });
+
+/* ---------- one class and its students ---------- */
+function renderClassView(id) {
+  const el = $('vClass'), c = classes[id];
+  if (!c) { el.innerHTML = '<a class="back" href="#classes">← All classes</a><p>This class isn\'t one of yours, or the list is still loading.</p>'; return; }
+  const list = students().filter((s) => s.classId === id).sort((a, b) => a.name.localeCompare(b.name));
+  const avg = list.length ? Math.round(list.reduce((t, s) => t + overall(s.plan), 0) / list.length) : 0;
+  const idle = list.filter((s) => overall(s.plan) === 0).length;
+  const week = list.filter((s) => daysAgo(s.plan?.updatedAt) <= 7).length;
+  el.innerHTML = `<a class="back" href="#classes">← All classes</a>
+    <div class="clhead"><div><h2>${esc(c.name)}</h2><p class="note">${[c.term, isAdmin ? c.professorName : '', c.open ? 'Open to new students' : 'Closed to new students'].filter(Boolean).map(esc).join(' · ')}</p></div>
+      <div class="clcode"><span>Join code</span><div class="code">${esc(c.id)}</div></div></div>
+    <div class="figs"><div><b>${list.length}</b><span>Students</span></div><div><b>${avg}%</b><span>Average progress</span></div><div><b class="${idle ? 'hot' : ''}">${idle}</b><span>Not started</span></div><div><b>${week}</b><span>Worked on it this week</span></div></div>
+    <div class="acts" style="margin:0 0 14px"><button type="button" class="ghost" id="clCopy">Copy join code</button>${list.length ? '<button type="button" class="ghost" id="clCsv">Download CSV</button>' : ''}</div>
+    ${list.length ? `<div class="scroll"><table class="stack dt"><thead><tr><th>Student</th><th>Format</th><th>Overall</th><th>Parts</th><th>Last updated</th>${isAdmin ? '<th></th>' : ''}</tr></thead><tbody id="clBody">${list.map((s) => {
+      const p = progress(s.plan), o = overall(s.plan);
+      return `<tr class="row" tabindex="0" data-id="${esc(s.id)}"><td data-l="Student"><strong>${esc(s.name)}</strong><small>${esc(s.email)}</small></td><td data-l="Format">${esc(formatName(s.plan?.format) || '—')}</td><td data-l="Overall"><div class="pbar"><b>${o}%</b><div class="bar"><i style="width:${o}%"></i></div></div></td><td data-l="Parts"><div class="mini">${p.map((x, i) => `<i title="${esc(STAGES[i][0])}: ${Math.round(x * 100)}%"><span style="height:${Math.round(x * 100)}%"></span></i>`).join('')}</div></td><td data-l="Last updated">${esc(s.plan?.updatedAt ? fmtDate(s.plan.updatedAt) : 'Not started')}</td>${isAdmin ? `<td><button type="button" class="ghost" data-rm="${esc(s.id)}">Remove from class</button></td>` : ''}</tr>`;
+    }).join('')}</tbody></table></div><p class="err" id="clErr" role="alert"></p>`
+    : `<p class="note">No students have joined yet. Give them the join code <b>${esc(c.id)}</b>; they enter it in their planner on the guide page.</p>`}`;
+  $('clCopy').onclick = async (e) => { try { await navigator.clipboard.writeText(c.id); e.target.textContent = 'Copied'; } catch { e.target.textContent = c.id; } };
+  if ($('clCsv')) $('clCsv').onclick = () => downloadCsv(list, c.name.replace(/[^\w-]+/g, '-').toLowerCase());
+  const body = $('clBody');
+  if (body) {
+    body.onclick = async (e) => {
+      const b = e.target.closest('[data-rm]');
+      if (b) {
+        e.stopPropagation();
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Remove? Click again'; return; }
+        b.disabled = true; await moveStudent(b.dataset.rm, '', $('clErr'));
+        return;
+      }
+      openRow(e);
+    };
+    body.onkeydown = (e) => { if (!e.target.closest('[data-rm]')) openRow(e); };
+  }
+}

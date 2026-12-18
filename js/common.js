@@ -3,8 +3,8 @@ import {
   auth, db, configured, onAuthStateChanged, signInWithEmailAndPassword,
   createUserWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup,
   sendPasswordResetEmail, doc, getDoc, setDoc, onSnapshot, serverTimestamp,
-} from './firebase.js?v=6';
-import { signInOptions, allowedDomains } from './firebase-config.js?v=6';
+} from './firebase.js?v=7';
+import { signInOptions, allowedDomains } from './firebase-config.js?v=7';
 
 export const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
