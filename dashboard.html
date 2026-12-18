@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="topbar"><a href="./">Graduate Project Guide</a><div class="acct" id="acct"></div></div>
+<header class="dhead band">
+  <div class="wrap">
+    <h1 id="dTitle">Project dashboard</h1>
+    <p id="dSub">Follow your students' graduate projects and leave feedback.</p>
+    <nav class="dtabs" id="dtabs" aria-label="Dashboard sections" hidden>
+      <a href="#students" data-v="students">Students</a>
+      <a href="#classes" data-v="classes">Classes</a>
+      <a href="#people" data-v="people" data-admin hidden>People <span class="badge" id="pendBadge" hidden></span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="band dmain">
+  <div class="wrap">
+    <div class="dgate" id="gate">
+      <h2 id="gateTitle">Loading…</h2>
+      <p id="gateMsg"></p>
+      <div class="acts" id="gateActs"></div>
+    </div>
+    <p class="err" id="dErr" role="alert"></p>
+
+    <!-- Students -->
+    <section id="vStudents" hidden>
+      <div class="figs" id="figs"></div>
+      <div class="ctl">
+        <div><label for="fClass">Class</label><select id="fClass"></select></div>
+        <div><label for="fSearch">Search</label><input id="fSearch" type="search" placeholder="Name or email"></div>
+        <div><label for="fSort">Sort by</label><select id="fSort"><option value="name">Name</option><option value="progress">Progress, lowest first</option><option value="updated">Least recently updated</option></select></div>
+        <div class="ctl-btn"><button type="button" class="ghost" id="csvBtn">Download CSV</button></div>
+      </div>
+      <div class="scroll"><table class="stack dt" id="stuTable">
+        <thead><tr><th>Student</th><th>Class</th><th>Format</th><th>Overall</th><th>Parts</th><th>Last updated</th></tr></thead>
+        <tbody id="stuBody"></tbody>
+      </table></div>
+      <p class="note" id="stuEmpty" hidden></p>
+    </section>
+
+    <!-- One student's plan -->
+    <section id="vDetail" hidden></section>
+
+    <!-- Classes -->
+    <section id="vClasses" hidden>
+      <form class="newclass" id="newClass">
+        <h2>Create a class</h2>
+        <p class="note">Each class gets a six-character join code. Students enter it in their planner to share their work with you.</p>
+        <div class="ctl">
+          <div><label for="ncName">Class name</label><input id="ncName" placeholder="EDUC 60990, Section 010" required></div>
+          <div><label for="ncTerm">Term</label><input id="ncTerm" placeholder="Spring 2027"></div>
+          <div id="ncProfWrap" hidden><label for="ncProf">Professor</label><select id="ncProf"></select></div>
+          <div class="ctl-btn"><button type="submit">Create class</button></div>
+        </div>
+        <p class="err" id="ncErr" role="alert"></p>
+      </form>
+      <div class="classes" id="classList"></div>
+    </section>
+
+    <!-- People (admin) -->
+    <section id="vPeople" hidden>
+      <div id="pendList"></div>
+      <h2>All accounts</h2>
+      <div class="ctl"><div><label for="pSearch">Search</label><input id="pSearch" type="search" placeholder="Name or email"></div>
+        <div><label for="pRole">Role</label><select id="pRole"><option value="">All roles</option><option value="student">Students</option><option value="pending">Awaiting approval</option><option value="professor">Professors</option><option value="admin">Administrators</option></select></div></div>
+      <div class="scroll"><table class="stack dt">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Class</th><th>Joined</th></tr></thead>
+        <tbody id="peopleBody"></tbody>
+      </table></div>
+      <p class="note" id="peopleMsg" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

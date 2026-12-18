@@ -1,0 +1,148 @@
+rules_version = '2';
+
+// Graduate Project Guide — Firestore security rules
+//
+// Roles live in users/{uid}.role:
+//   student    – default for new accounts
+//   pending    – asked for a professor account; waits for an admin
+//   professor  – approved by an admin; sees only students in their own classes
+//   admin      – sees and manages everything (set the first admin by hand in the Firebase console)
+//
+// A student belongs to at most one class. The class's professorId is copied onto the
+// student's user doc and plan doc so professors can query "my students" directly.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function classPath(id) { return /databases/$(database)/documents/classes/$(id); }
+    function planPath(uid) { return /databases/$(database)/documents/plans/$(uid); }
+    function hasProfile() { return signedIn() && exists(userPath(request.auth.uid)); }
+    function myRole() { return hasProfile() ? get(userPath(request.auth.uid)).data.role : ''; }
+    function isAdmin() { return myRole() == 'admin'; }
+    function isProf() { return myRole() == 'professor'; }
+    function validCode(id) { return id is string && id.matches('^[A-Z0-9]{6}$'); }
+
+    // Optional: limit sign-ups to university addresses. Uncomment and add
+    // "&& allowedEmail()" to the users create rule below.
+    // function allowedEmail() { return request.auth.token.email.matches('.*@tcu[.]edu$'); }
+
+    // A class link is either empty, or names a real class and copies its professor.
+    function validLink(d) {
+      return (d.classId == '' && d.professorId == '')
+        || (validCode(d.classId)
+            && exists(classPath(d.classId))
+            && get(classPath(d.classId)).data.professorId == d.professorId);
+    }
+    // Students may only join classes that are open to new members.
+    function joinable(d) {
+      return d.classId == '' || get(classPath(d.classId)).data.open == true;
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow get: if signedIn() && (
+        request.auth.uid == uid || isAdmin() ||
+        (isProf() && resource.data.professorId == request.auth.uid));
+      allow list: if isAdmin() ||
+        (isProf() && resource.data.professorId == request.auth.uid);
+
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'classId', 'professorId', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'role', 'classId', 'professorId'])
+        && request.resource.data.role in ['student', 'pending']
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+        && validLink(request.resource.data) && joinable(request.resource.data);
+
+      // Admins change roles and reassign students. Everyone else may edit only their
+      // own name and class link, and never their role or email.
+      allow update: if (isAdmin()
+          && request.resource.data.role in ['student', 'pending', 'professor', 'admin']
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['classId', 'professorId'])
+              || validLink(request.resource.data)))
+        || (signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'classId', 'professorId'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['classId', 'professorId'])
+              || (validLink(request.resource.data) && joinable(request.resource.data))));
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- classes (document id = 6-character join code) ----------
+    match /classes/{classId} {
+      // Anyone signed in can look up one class by its exact code (to join it),
+      // but only its professor or an admin can list classes.
+      allow get: if signedIn();
+      allow list: if isAdmin() ||
+        (isProf() && resource.data.professorId == request.auth.uid);
+
+      allow create: if validCode(classId)
+        && request.resource.data.keys().hasOnly(['name', 'term', 'professorId', 'professorName', 'open', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.open is bool
+        && ((isProf() && request.resource.data.professorId == request.auth.uid)
+            || (isAdmin() && get(userPath(request.resource.data.professorId)).data.role in ['professor', 'admin']));
+
+      // A class never changes professor in place (students' copies would go stale).
+      allow update: if (isAdmin() || (isProf() && resource.data.professorId == request.auth.uid))
+        && request.resource.data.professorId == resource.data.professorId
+        && request.resource.data.keys().hasOnly(['name', 'term', 'professorId', 'professorName', 'open', 'createdAt']);
+
+      allow delete: if isAdmin() || (isProf() && resource.data.professorId == request.auth.uid);
+    }
+
+    // ---------- plans (document id = student's uid) ----------
+    match /plans/{uid} {
+      allow get: if signedIn() && (
+        request.auth.uid == uid || isAdmin() ||
+        (isProf() && resource.data.professorId == request.auth.uid));
+      allow list: if isAdmin() ||
+        (isProf() && resource.data.professorId == request.auth.uid);
+
+      // Students write only their own plan, and its class link must match their profile.
+      allow create, update: if hasProfile() && request.auth.uid == uid
+        && request.resource.data.ownerId == uid
+        && request.resource.data.classId == get(userPath(uid)).data.classId
+        && request.resource.data.professorId == get(userPath(uid)).data.professorId;
+
+      // Admins may update the link when reassigning a student.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['classId', 'professorId']);
+
+      allow delete: if isAdmin();
+
+      // ---------- feedback on a plan ----------
+      match /feedback/{fid} {
+        allow read: if signedIn() && (
+          request.auth.uid == uid || isAdmin() ||
+          (isProf() && get(planPath(uid)).data.professorId == request.auth.uid));
+
+        allow create: if signedIn()
+          && (isAdmin() || (isProf() && get(planPath(uid)).data.professorId == request.auth.uid))
+          && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'text', 'section', 'resolved', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 5000
+          && request.resource.data.resolved == false;
+
+        // The student can only mark feedback resolved or open again; authors can edit their own.
+        allow update: if signedIn() && (
+          (request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])
+            && request.resource.data.resolved is bool)
+          || (resource.data.authorId == request.auth.uid
+            && request.resource.data.authorId == request.auth.uid
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 5000)
+          || isAdmin());
+
+        allow delete: if isAdmin() || (signedIn() && resource.data.authorId == request.auth.uid);
+      }
+    }
+  }
+}

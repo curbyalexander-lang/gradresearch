@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graduate Project Guide</title>
+<meta name="description" content="Guide and planner for the graduate-level project in clinical teaching.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="topbar"><a href="./">Graduate Project Guide</a><div class="acct" id="acct"></div></div>
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Your graduate clinical teaching project, step by step</h1>
+      <p>The graduate section of clinical teaching ends in one project that asks a real question about teaching and answers it with evidence. This guide explains what every project must include and helps you choose a format. It also walks you through each part, and the planner keeps track of your progress as you go.</p>
+      <p>Every project must have <strong>a research question</strong>, <strong>a literature review</strong>, <strong>an implementation</strong>, and <strong>findings with analysis, instructional implications and limitations</strong>. The format is yours to choose.</p>
+      <div class="acts"><a class="btn" href="#formats">Find your format</a><a class="btn ghost" href="#planner">Open my planner</a></div>
+    </div>
+    <aside class="arc" aria-label="Your project progress">
+      <div class="arc-top"><div><b id="pct">0%</b></div><span id="fmtLabel">No format chosen yet</span></div>
+      <div id="arc"></div>
+      <small>Progress updates as you fill in your planner.</small>
+    </aside>
+  </div>
+</header>
+<nav class="toc" aria-label="Sections"><div class="scroll">
+  <a href="#requirements">Requirements</a><a href="#formats">Formats</a><a href="#question">Research question</a><a href="#literature">Literature review</a><a href="#implementation">Implementation</a><a href="#findings">Findings &amp; more</a><a href="#timeline">Timeline</a><a href="#planner">My planner</a><a href="#quality">Quality check</a><a href="#faq">FAQ</a>
+</div></nav>
+
+<section class="band" id="requirements"><div class="wrap">
+  <h2>Every format must include the same four parts</h2>
+  <p class="lede">The format changes how you show your work. It doesn't change what you need to show.</p>
+  <div class="req4">
+    <div><h3>Research question</h3><p>At least one focused, answerable question that drives the whole project.</p></div>
+    <div><h3>Literature review</h3><p>A synthesis of what published research already says about your question.</p></div>
+    <div><h3>Implementation</h3><p>Carrying out a research design, a pedagogical strategy, or a technological tool, and documenting it.</p></div>
+    <div><h3>Findings and meaning</h3><p>Findings or results, your analysis, the instructional implications, and the limitations.</p></div>
+  </div>
+  <h3>How each part looks in each format</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Part</th><th>Festival poster</th><th>Comprehensive literature review</th><th>Instructional unit website</th><th>Technological tool</th></tr></thead>
+    <tbody>
+      <tr><th>Research question</th><td>One or two questions about your classroom inquiry, stated in the purpose section.</td><td>A guiding question about a critical issue, such as what research says about a practice, policy or problem.</td><td>A question about how the strategy affects your students' learning, engagement or participation.</td><td>A question about whether and how the tool meets a specific learning need.</td></tr>
+      <tr><th>Literature review</th><td>Write the full review first, then condense it into the poster's background section.</td><td>The core of the project: a thematic synthesis of the research on the issue.</td><td>A "research base" page explaining why the strategy works, with citations.</td><td>Research on the learning need and on similar tools, used to shape your design.</td></tr>
+      <tr><th>Implementation</th><td>Carry out your research design or strategy with your clinical teaching students and collect data.</td><td>Carry out a documented review method: databases, search terms, inclusion criteria and a screening log.</td><td>Teach all or part of the unit in your placement and collect evidence of student learning.</td><td>Build version 1, use it with learners, evaluate it, and revise it into version 2.</td></tr>
+      <tr><th>Findings and analysis</th><td>A results section with charts or themes, and how you analyzed the data.</td><td>Patterns, agreements, disagreements and gaps across studies, weighed by quality and context.</td><td>Student learning evidence measured against your objectives, shown on a "what happened" page.</td><td>Usage, learning and feedback data from version 1, and what changed in version 2 and why.</td></tr>
+      <tr><th>Implications and limitations</th><td>A "what this means for teachers" section, and honest limits of the sample, setting and time.</td><td>Recommendations for practice and research, and the limits of your search and of the evidence.</td><td>Advice for teachers adapting the unit, and what you couldn't test.</td><td>When and how teachers should use the tool, and what your evaluation can't tell you.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="formats"><div class="wrap">
+  <h2>Choose the format that fits your question and your placement</h2>
+  <p class="lede">Answer three quick questions for a suggestion, then read the full description before you decide. Talk with your instructor before you commit to a format.</p>
+  <form class="finder" id="finder" onsubmit="return false">
+    <div>
+      <fieldset><legend>Which sounds most like you?</legend>
+        <label class="opt"><input type="radio" name="q1" id="q1a" value="a"> I want to try something with my students and see what happens.</label>
+        <label class="opt"><input type="radio" name="q1" id="q1b" value="b"> I want to go deep into the research on a big issue in education.</label>
+        <label class="opt"><input type="radio" name="q1" id="q1c" value="c"> I like building things that solve a problem.</label>
+        <label class="opt"><input type="radio" name="q1" id="q1d" value="d"> I want to create something other teachers can pick up and use.</label>
+      </fieldset>
+      <fieldset><legend>How much teaching will you control in your placement?</legend>
+        <label class="opt"><input type="radio" name="q2" id="q2a" value="a"> I'll plan and teach a full unit.</label>
+        <label class="opt"><input type="radio" name="q2" id="q2b" value="b"> I'll teach some lessons or work with small groups.</label>
+        <label class="opt"><input type="radio" name="q2" id="q2c" value="c"> It's limited or I'm not sure yet.</label>
+      </fieldset>
+      <fieldset><legend>How would you like to share your work?</legend>
+        <label class="opt"><input type="radio" name="q3" id="q3a" value="a"> Presenting to an audience in person</label>
+        <label class="opt"><input type="radio" name="q3" id="q3b" value="b"> A written, publication-style paper</label>
+        <label class="opt"><input type="radio" name="q3" id="q3c" value="c"> A link that other teachers can open and use</label>
+      </fieldset>
+    </div>
+    <div class="result" id="finderOut" aria-live="polite"><small>Your suggestion</small><b>Answer the questions</b><p class="note">Your suggestion will appear here, with a runner-up.</p></div>
+  </form>
+
+  <div class="cards" id="cards"></div>
+
+  <h3 style="margin-top:40px">Other formats, with instructor approval</h3>
+  <p class="note">Each of these can still meet all four requirements. Propose one to your instructor before you start.</p>
+  <div class="other">
+    <div><h4>Action research manuscript</h4><p>A paper written for a practitioner journal, reporting a classroom inquiry from question to implications.</p></div>
+    <div><h4>Professional learning session</h4><p>Design and lead a session for colleagues on a research-based strategy, then use participant feedback and follow-up to evaluate it.</p></div>
+    <div><h4>Podcast episode or video case</h4><p>Document your inquiry in audio or video: the question, the research, what you tried, and what happened. Get consent from anyone recorded.</p></div>
+    <div><h4>Practice or policy brief</h4><p>A short, evidence-based brief for campus or district leaders on a problem you studied, with data from your placement and recommendations.</p></div>
+  </div>
+</div></section>
+
+<section class="band guide" id="question"><div class="wrap">
+  <div>
+    <h2>Ask a question you can answer this semester</h2>
+    <p>Your research question is the spine of the project. Your literature review explains what's already known about it. Your implementation is how you gather evidence. Your findings answer it. If a section doesn't connect back to the question, cut it or change the question.</p>
+    <h3>A strong question is</h3>
+    <ul>
+      <li><strong>Focused.</strong> One strategy, tool or issue, one outcome, one group of learners.</li>
+      <li><strong>Answerable with evidence you can collect</strong> during your clinical teaching, or find in the literature for a review.</li>
+      <li><strong>Open.</strong> It starts with how, what, or to what extent, not with is, does, or can. Yes-or-no questions leave nothing to analyze.</li>
+      <li><strong>Neutral.</strong> It doesn't assume the answer ("How much does X improve..." assumes it improves).</li>
+      <li><strong>Worth asking.</strong> Other teachers would care about the answer.</li>
+    </ul>
+    <h3>From weak to strong</h3>
+    <div class="ex"><div><small>Too broad</small>Does technology help students learn?</div><div><small>Focused</small>How does using a digital annotation tool affect 9th graders' use of textual evidence in written responses?</div></div>
+    <div class="ex"><div><small>Assumes the answer</small>How much do brain breaks improve behavior?</div><div><small>Neutral</small>What changes in on-task behavior during math when 2nd graders take structured movement breaks?</div></div>
+    <div class="ex"><div><small>Can't be studied in a semester</small>Do project-based learning students go to college more often?</div><div><small>Answerable now</small>To what extent does a project-based unit on local water quality support 6th graders' scientific explanations?</div></div>
+    <p>You may add one or two sub-questions, such as one about student learning and one about student experience. More than that usually means the project is too big.</p>
+  </div>
+  <div class="panel">
+    <h3>Question builder</h3>
+    <p class="note">Fill in the blanks. The example text shows the pattern; replace it with your own.</p>
+    <label for="qbStem">Question type</label>
+    <select id="qbStem">
+      <option value="0">How does [strategy] affect [outcome]...</option>
+      <option value="1">What happens to [outcome] when...</option>
+      <option value="2">To what extent does [strategy] support...</option>
+      <option value="3">How do learners describe their experience with...</option>
+      <option value="4">What does research say about... (literature review)</option>
+    </select>
+    <div class="two">
+      <div><label for="qbS">Strategy, tool or issue</label><input id="qbS" placeholder="think-pair-share with sentence frames"></div>
+      <div><label for="qbO">Outcome</label><input id="qbO" placeholder="participation in class discussion"></div>
+      <div><label for="qbL">Learners</label><input id="qbL" placeholder="emergent bilingual students"></div>
+      <div><label for="qbC">Context</label><input id="qbC" placeholder="a 7th grade social studies class"></div>
+    </div>
+    <div class="preview" id="qbOut"></div>
+    <ul class="hints" id="qbHints"></ul>
+    <button type="button" id="qbUse">Use as my research question</button>
+    <p class="note" id="qbMsg" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band guide" id="literature" style="background:var(--soft)"><div class="wrap">
+  <div>
+    <h2>Synthesize the research, don't just summarize it</h2>
+    <p>A literature review isn't a list of article summaries. It brings studies together to show what's known, where researchers agree and disagree, and what's still missing. That gap is where your project fits.</p>
+    <h3>Search smart</h3>
+    <ol>
+      <li>Turn your question into 2–4 key concepts and list synonyms for each, for example "peer feedback" OR "peer review" OR "peer assessment".</li>
+      <li>Search ERIC, Education Source, PsycINFO and Google Scholar through the TCU Library so you can reach full texts. A subject librarian can help you build searches.</li>
+      <li>Favor peer-reviewed empirical studies from roughly the last 10 years. Add older foundational work when it's essential to the theory.</li>
+      <li>Mine the reference lists of the best articles you find, and look at who has cited them since.</li>
+      <li>Keep a log of databases, search terms, dates and numbers of results. You'll need it, especially for the comprehensive review format.</li>
+    </ol>
+    <h3>How many sources?</h3>
+    <p>Aim for about 10–15 strong, relevant sources for poster, unit and tool projects, and about 25 or more for a comprehensive literature review. Your instructor sets the final expectation.</p>
+    <h3>Organize by theme</h3>
+    <p>Use a synthesis matrix as you read: one row per source, with columns for its purpose, participants, method, key findings and the themes it speaks to. When the same themes keep coming up, they become your headings. Each paragraph should be about an idea and cite several studies, not one study per paragraph.</p>
+    <h3>Language that synthesizes</h3>
+    <ul>
+      <li>"Several studies found... (Author, Year; Author, Year), although..."</li>
+      <li>"In contrast to ..., ... reported ..."</li>
+      <li>"Most of this research was conducted in ..., leaving open whether ..."</li>
+      <li>"Taken together, these findings suggest ..."</li>
+    </ul>
+    <p>Use APA 7th edition for citations and references.</p>
+  </div>
+  <div class="panel" style="background:var(--card);border:1px solid var(--line)">
+    <h3>Source quality check</h3>
+    <p class="note">Before a source goes in your review, it should pass most of these.</p>
+    <ul class="hints">
+      <li>Published in a peer-reviewed journal, or a reputable research report</li>
+      <li>Reports a study (data, participants, method), not only opinion</li>
+      <li>Relevant to your learners, grade band or subject</li>
+      <li>Recent enough, or foundational to the theory</li>
+      <li>You read the full article, not only the abstract</li>
+      <li>You can find it yourself: AI tools often invent citations, so verify every one</li>
+    </ul>
+    <h3 style="margin-top:22px">Structure of a review section</h3>
+    <ol style="font-size:15px">
+      <li><strong>Introduction:</strong> the problem, why it matters, and your question.</li>
+      <li><strong>Theoretical framework</strong> (when relevant): the lens behind the strategy, tool or issue.</li>
+      <li><strong>Themes:</strong> two to five sections, each synthesizing several studies.</li>
+      <li><strong>Gap and connection:</strong> what's missing, and how your project responds.</li>
+    </ol>
+    <p class="note">Add sources to the synthesis matrix in your planner as you read.</p>
+  </div>
+</div></section>
+
+<section class="band guide" id="implementation"><div class="wrap">
+  <div>
+    <h2>Carry out your plan, and document it well enough that someone could repeat it</h2>
+    <p>Implementation is where you act on your question. Choose one of three paths.</p>
+    <div class="paths" style="grid-column:1/-1">
+      <div><h4>Research design</h4><p>A planned study: for example, comparing pre- and post-assessments, tracking observations over time, or surveying and interviewing students.</p></div>
+      <div><h4>Pedagogical strategy</h4><p>Teach with a research-based strategy, such as structured discourse, retrieval practice or inquiry, and gather evidence of its effects.</p></div>
+      <div><h4>Technological tool</h4><p>Design or adapt a tool, put it in learners' hands, evaluate how it works, and revise it.</p></div>
+    </div>
+    <h3>Describe the implementation</h3>
+    <ul>
+      <li><strong>Context:</strong> school type, grade, subject, and number of students. Use no names of students, teachers or schools.</li>
+      <li><strong>What you did:</strong> the strategy, tool or design, and how often and for how long.</li>
+      <li><strong>Data sources:</strong> what evidence you collected, when, and how.</li>
+      <li><strong>Changes along the way:</strong> real classrooms change plans, so record what changed and why.</li>
+    </ul>
+    <h3>Match the evidence to the question</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>If your question is about</th><th>Collect</th></tr></thead>
+      <tbody>
+        <tr><td>Learning or achievement</td><td>Pre- and post-assessments, rubric-scored work samples, exit tickets</td></tr>
+        <tr><td>Behavior or participation</td><td>Observation tallies, participation checklists, time-on-task samples</td></tr>
+        <tr><td>Experience or perception</td><td>Short surveys, student reflections, focus-group notes</td></tr>
+        <tr><td>Your own practice</td><td>A teaching journal, lesson reflections, mentor teacher feedback</td></tr>
+        <tr><td>A tool's usefulness</td><td>Usage logs, usability feedback, observations of learners using it, before-and-after work</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="panel">
+    <h3>Permissions and privacy, before you collect anything</h3>
+    <ol style="font-size:15px">
+      <li>Get your mentor teacher's agreement, and your campus administrator's when they require it.</li>
+      <li>Get your advisor's approval of the plan.</li>
+      <li><strong>Ask whether you need IRB review.</strong> Data you'll share beyond the course, such as at the festival or in a publication, may need review. Check the <a href="https://research.tcu.edu/research-compliance/irb/">TCU IRB guidance</a> and ask your advisor before data collection begins. Some districts have their own research approval process too.</li>
+      <li>Rely on evidence you'd gather as part of normal teaching whenever you can.</li>
+      <li>Remove names and identifiers. Report results for the group, use pseudonyms, and never show faces or identifiable student work without written permission.</li>
+      <li>Store data on TCU-approved storage, not on personal phones.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" id="findings" style="background:var(--soft)"><div class="wrap">
+  <h2>Report what happened, make sense of it, and say what it means for teaching</h2>
+  <p class="lede">These four sections are often blurred together. Keep them separate: what you found, how you interpreted it, what teachers should do, and what your project can't tell us.</p>
+  <div class="four">
+    <article><h3>Findings and results</h3><p>What the evidence shows, reported plainly and organized by research question.</p>
+      <ul><li>Use simple charts for numbers: averages, ranges, and pre/post comparisons.</li><li>For qualitative data, present themes with short, anonymized examples.</li><li>Report surprises and results that didn't support your expectations. They're findings too.</li><li>Save your interpretation for the analysis section.</li></ul></article>
+    <article><h3>Analysis</h3><p>How you made sense of the evidence, and what it means in light of the literature.</p>
+      <ul><li>Numbers: compare pre and post averages, gains by group, and how many students met the goal.</li><li>Words: read everything, code repeated ideas, group the codes into themes, and count how often each appears.</li><li>Connect to the literature: "Consistent with Author (Year)..." or "Unlike prior studies..."</li><li>Avoid claiming cause. With one class and no comparison group, say "was associated with" or "students showed".</li></ul></article>
+    <article><h3>Instructional implications</h3><p>Specific, practical advice for teachers that follows from your findings.</p>
+      <ul><li>"Teachers who try ___ should first ___ because ___."</li><li>Say who it fits best: grade levels, content areas, learner needs.</li><li>Name what you'd keep, change or drop next time.</li><li>Link each implication to a finding; don't add new claims here.</li></ul></article>
+    <article><h3>Limitations</h3><p>An honest account of what limits how far your conclusions reach. Naming them shows rigor.</p>
+      <ul><li>Small sample, a single classroom, or a short timeframe</li><li>Your dual role as teacher and researcher</li><li>No comparison group; other things happening at the same time (testing, holidays)</li><li>For reviews: databases searched, date range, inclusion choices</li><li>End with what future work could address.</li></ul></article>
+  </div>
+</div></section>
+
+<section class="band" id="timeline"><div class="wrap">
+  <h2>Plan the semester backward from your due date</h2>
+  <p class="lede">Enter your clinical teaching start date and length to get suggested milestone dates. Adjust them with your instructor; your course calendar takes priority.</p>
+  <div class="tl-ctl">
+    <div><label for="tlStart">First week of clinical teaching</label><input type="date" id="tlStart"></div>
+    <div><label for="tlWeeks">Number of weeks</label><input type="number" id="tlWeeks" min="8" max="20" value="15"></div>
+  </div>
+  <div class="tl" id="tl"></div>
+  <p class="note" style="margin-top:14px">Presenting at the Research &amp; Pedagogy Festival? Its spring deadlines are separate from this timeline; see the festival poster description under Formats.</p>
+</div></section>
+
+<section class="band" id="planner"><div class="wrap">
+  <h2 style="color:#fff">My project planner</h2>
+  <div class="status"><p class="lede" style="margin:0">Work on your plan here all semester. It saves to your account as you type and is shared with your professor.</p><small id="saveMsg" aria-live="polite"></small></div>
+  <div class="gate" id="plGate">
+    <h3>Sign in to start your planner</h3>
+    <p id="gateMsg">Your plan is saved to your account, so you can pick it up on any device. Once you join your professor's class with its code, they can follow your progress and leave feedback.</p>
+    <div class="acts" id="gateBtns"><button type="button" id="gateIn">Sign in</button><button type="button" class="ghost" id="gateUp">Create an account</button></div>
+  </div>
+  <form class="pl" id="pl" onsubmit="return false" hidden>
+    <div id="plClass"></div>
+    <div id="plFbWrap" hidden><h3 style="margin:0 0 8px">Feedback from your professor <span class="badge" id="fbBadge" hidden></span></h3><div class="fb" id="plFb"></div></div>
+    <fieldset class="plf" id="plf" disabled>
+    <div class="pl-grid">
+      <h3>The basics</h3>
+      <div><label for="p_format">Format</label><select id="p_format" data-k="format"><option value="">Choose a format</option><option value="poster">Festival poster</option><option value="litrev">Comprehensive literature review</option><option value="unit">Instructional unit website</option><option value="tool">Technological tool</option><option value="other">Other, approved by my instructor</option></select></div>
+      <div></div>
+      <div class="full"><label for="p_topic">Topic or problem of practice</label><textarea id="p_topic" data-k="topic" placeholder="Many of my students don't join whole-class discussions, especially those still developing English."></textarea></div>
+
+      <h3>Research question</h3>
+      <div class="full"><label for="p_rq1">Main research question</label><textarea id="p_rq1" data-k="rq1" placeholder="How does think-pair-share with sentence frames affect participation in whole-class discussion for emergent bilingual students in a 7th grade social studies class?"></textarea><ul class="hints" id="rqHints"></ul></div>
+      <div><label for="p_rq2">Sub-question (optional)</label><textarea id="p_rq2" data-k="rq2"></textarea></div>
+      <div><label for="p_why">Why it matters</label><textarea id="p_why" data-k="why"></textarea></div>
+
+      <h3>Literature review</h3>
+      <div class="full"><p class="note" style="margin:0">Synthesis matrix: one row per source. <span id="srcCount">0 sources</span></p>
+        <div class="srch"><span>APA citation</span><span>Key finding</span><span>Theme(s)</span><span></span></div>
+        <div id="srcs"></div>
+        <button type="button" class="ghost" id="addSrc">Add a source</button></div>
+      <div class="full"><label for="p_themes">Themes emerging across sources</label><textarea id="p_themes" data-k="themes" placeholder="Structured talk routines increase participation; sentence frames lower language barriers; wait time matters."></textarea></div>
+
+      <h3>Implementation</h3>
+      <div><label for="p_path">Path</label><select id="p_path" data-k="path"><option value="">Choose a path</option><option>Research design</option><option>Pedagogical strategy</option><option>Technological tool</option></select></div>
+      <div><label for="p_context">Context (no names)</label><input id="p_context" data-k="context" placeholder="7th grade social studies, 24 students, urban middle school"></div>
+      <div class="full"><label for="p_plan">What you will do, how often, and for how long</label><textarea id="p_plan" data-k="plan"></textarea></div>
+      <div class="full"><label>Evidence you'll collect</label><div class="chk" id="dataChk"></div></div>
+      <div class="full"><label>Permissions</label><div class="chk" id="permChk"></div></div>
+
+      <h3>Findings, analysis, implications and limitations</h3>
+      <div><label for="p_findings">Findings and results</label><textarea id="p_findings" data-k="findings"></textarea></div>
+      <div><label for="p_analysis">Analysis</label><textarea id="p_analysis" data-k="analysis"></textarea></div>
+      <div><label for="p_impl">Instructional implications</label><textarea id="p_impl" data-k="implications"></textarea></div>
+      <div><label for="p_lim">Limitations</label><textarea id="p_lim" data-k="limitations"></textarea></div>
+
+      <h3>Deliverable checklist</h3>
+      <div class="full"><div class="chk" id="fmtChk"><p class="note">Choose a format above to see its checklist.</p></div></div>
+      <div class="full"><label for="p_notes">Questions for my advisor</label><textarea id="p_notes" data-k="notes"></textarea></div>
+    </div>
+    </fieldset>
+    <div class="tools">
+      <button type="button" id="copyPlan">Copy plan for my advisor</button>
+      <button type="button" class="ghost" id="dlPlan">Download as text</button>
+    </div>
+    <p class="note" id="toolMsg" aria-live="polite"></p>
+  </form>
+</div></section>
+
+<section class="band" id="quality"><div class="wrap">
+  <h2>Check your work before you submit</h2>
+  <p class="lede">Rate yourself honestly on each criterion. Anything below "Ready" is what to bring to your advisor next.</p>
+  <div class="rub" id="rub"></div>
+  <div class="rsum" id="rsum"></div>
+</div></section>
+
+<section class="band" id="faq" style="background:var(--soft)"><div class="wrap">
+  <h2>Frequently asked questions</h2>
+  <details><summary>Do I need IRB approval?</summary><p>It depends on what you collect and how you'll share it. If you plan to share results beyond the course, such as at the festival or in a publication, or to collect data beyond what you'd gather as part of teaching, talk with your advisor and check the <a href="https://research.tcu.edu/research-compliance/irb/">TCU IRB guidance</a> before you collect anything. Approval can't be granted after the fact.</p></details>
+  <details><summary>Can I use my students' work and scores?</summary><p>Yes, with care. Use evidence from normal instruction, remove names and identifiers, report results for the group, and don't show faces or identifiable work without written permission. Follow your district's and campus's policies.</p></details>
+  <details><summary>What if my implementation doesn't go as planned?</summary><p>That happens in every real classroom. Document what changed and why, and report it. An unexpected result, honestly analyzed, is still a strong project.</p></details>
+  <details><summary>Can I work with a partner?</summary><p>The festival allows groups of two or three. Ask your instructor whether a group project meets the graduate requirement and how individual contributions will be shown.</p></details>
+  <details><summary>Can I use AI tools?</summary><p>Follow your course's AI policy, and disclose how you used AI. Never cite a source you haven't found and read yourself: AI tools often produce citations that look real and don't exist.</p></details>
+  <details><summary>What citation style should I use?</summary><p>APA 7th edition, for in-text citations and the reference list, in every format, including websites and tools.</p></details>
+  <details><summary>How is this different from my other clinical teaching assignments?</summary><p>Lesson plans and observations show you can teach. This project shows you can study teaching: ask a question, ground it in research, gather evidence, and draw careful conclusions that help other teachers.</p></details>
+</div></section>
+
+<footer class="band" style="padding-block:28px;border-top:1px solid var(--line)"><div class="wrap"><small>TCU College of Education, graduate clinical teaching project guide. Festival dates come from the 2026 cycle; check the College of Education website for the current year.</small></div></footer>
+<script type="module" src="js/student.js"></script>
+</body>
+</html>
