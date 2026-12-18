@@ -280,3 +280,6 @@ tr.row:hover,tr.row:focus-visible{background:var(--soft)}
 .dk-l li{margin:4px 0}
 .dk-rm{display:flex;gap:6px;align-items:center;font-weight:400;margin-top:4px}
 #vDocket .newclass+.newclass{margin-top:20px}
+.classes h3 a{color:inherit;text-decoration:none}.classes h3 a:hover{text-decoration:underline}
+.clhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:8px 0 18px}
+.clhead h2{margin:0}.clcode span{display:block;font-size:13px;color:var(--mute)}
