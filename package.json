@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Graduate clinical teaching project guide. Static site for GitHub Pages; Firebase for accounts. npm is only needed to run the security-rules tests.",
   "scripts": {
-    "test:rules": "firebase emulators:exec --only firestore --project demo-gradproject \"node --test tests/\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-gradproject \"node --test tests/rules.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",

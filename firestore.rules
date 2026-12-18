@@ -70,6 +70,12 @@ service cloud.firestore {
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['classId', 'professorId'])
               || (validLink(request.resource.data) && joinable(request.resource.data))));
 
+      // A professor may remove their own student from their class (clears the link, nothing else).
+      allow update: if isProf()
+        && resource.data.professorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['classId', 'professorId'])
+        && request.resource.data.classId == '' && request.resource.data.professorId == '';
+
       allow delete: if isAdmin();
     }
 
@@ -113,6 +119,12 @@ service cloud.firestore {
       // Admins may update the link when reassigning a student.
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['classId', 'professorId']);
+
+      // A professor removing their own student from their class clears the plan's link too.
+      allow update: if isProf()
+        && resource.data.professorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['classId', 'professorId'])
+        && request.resource.data.classId == '' && request.resource.data.professorId == '';
 
       allow delete: if isAdmin();
 

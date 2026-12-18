@@ -65,7 +65,7 @@ In `js/firebase-config.js`, set `allowedDomains: ['tcu.edu']`. To enforce it on 
 | Professor | read and edit | read plans, leave feedback | none |
 | Administrator | read and edit | all | read everything, manage roles and classes |
 
-Professors can't edit students' plans. Students can't edit feedback; they can only mark it addressed. The rules check that a student's plan always points to the same professor as their class, so nobody can attach their work to a professor they haven't joined.
+Professors can remove their own students from their own classes (from the class page), but can't move students into other classes. Professors can't edit students' plans. Students can't edit feedback; they can only mark it addressed. The rules check that a student's plan always points to the same professor as their class, so nobody can attach their work to a professor they haven't joined.
 
 **Student data:** plans are student work stored in your Firebase project. Check with TCU's IT or privacy office whether storing it there needs approval, and tell students what is saved and who can see it.
 
