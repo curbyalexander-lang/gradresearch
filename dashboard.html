@@ -19,6 +19,7 @@
       <a href="#students" data-v="students">Students</a>
       <a href="#classes" data-v="classes">Classes</a>
       <a href="#people" data-v="people" data-admin hidden>People <span class="badge" id="pendBadge" hidden></span></a>
+      <a href="#docket" data-v="docket" data-admin hidden>Docket</a>
     </nav>
   </div>
 </header>
@@ -79,9 +80,31 @@
       </table></div>
       <p class="note" id="peopleMsg" aria-live="polite"></p>
     </section>
+
+    <!-- Docket sync (admin only) -->
+    <section id="vDocket" hidden>
+      <div class="newclass">
+        <h2>Send classes to Docket</h2>
+        <p class="note">Downloads a file that Docket's <b>Import</b> button adds to its Teaching tab. Each class becomes a Docket course with its enrolled students, and each student's project format, progress and research question. Importing it again later updates the same course and keeps the attendance and grades you've entered in Docket.</p>
+        <div class="ctl">
+          <div><label for="dkExpClass">Class</label><select id="dkExpClass"></select></div>
+          <div class="ctl-btn"><button type="button" id="dkExport">Download for Docket</button></div>
+        </div>
+        <p class="note" id="dkExpMsg" aria-live="polite"></p>
+      </div>
+      <div class="newclass">
+        <h2>Bring classes in from Docket</h2>
+        <p class="note">Choose a file from Docket's <b>Export</b> button. You'll see what will change before anything is saved. Students are matched by email. Students without an account here are listed, so you know who still needs to sign up.</p>
+        <div class="ctl">
+          <div><label for="dkFile">Docket file</label><input type="file" id="dkFile" accept=".json,application/json"></div>
+        </div>
+        <p class="err" id="dkErr" role="alert"></p>
+        <div id="dkPreview"></div>
+      </div>
+    </section>
   </div>
 </main>
-<script type="module" src="js/dashboard.js?v=5"></script>
+<script type="module" src="js/dashboard.js?v=6"></script>
 <script>setTimeout(function(){var a=document.getElementById('acct');if(a&&!a.innerHTML.trim())a.innerHTML='<small style="color:#b00020">Sign-in didn\'t load. Reload the page. If that doesn\'t fix it, clear your browser cache and reload.</small>';},6000);</script>
 </body>
 </html>
