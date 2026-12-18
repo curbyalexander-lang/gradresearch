@@ -1,6 +1,6 @@
 // Content shared by the student guide and the professor dashboard.
 // Edit wording, checklists, criteria and milestones here.
-
+ 
 export const FORMATS = {
   poster: {
     name: 'Festival poster',
@@ -28,33 +28,33 @@ export const FORMATS = {
   },
   tool: {
     name: 'Technological tool',
-    what: 'A tool you develop, implement, evaluate and revise: for example, an interactive simulation, a web app you build with AI help, a spreadsheet tool, or a custom chatbot for practice.',
-    best: 'You see a specific learning problem that a tool could help solve, and you like to build.',
-    make: ['A statement of the learning need, with research on it and on similar tools', 'Design goals that say what the tool must do', 'Version 1, used with learners', 'Evaluation data: usage, learning evidence, and learner or teacher feedback', 'Version 2, with a change log explaining each revision', 'A write-up with findings, analysis, implications and limitations'],
-    extra: '<p class="note" style="margin-top:8px">Check student data privacy before learners use any tool. Avoid collecting personal information, and follow district rules on approved apps.</p>',
-    checks: ['Learning need defined with research', 'Design goals written', 'Version 1 built', 'Privacy and district approval checked', 'Version 1 used with learners', 'Evaluation data collected', 'Version 2 built', 'Change log complete', 'Write-up complete', 'Final link submitted'],
+    what: 'A tool you develop, implement, evaluate and revise. It can be a tool your students use, such as an interactive simulation or a custom chatbot for practice, or a tool you use as the teacher, such as a progress-monitoring spreadsheet, a feedback generator, or a web app you build with AI help to plan or differentiate lessons.',
+    best: 'You see a specific teaching or learning problem that a tool, used by you or by your students, could help solve, and you like to build.',
+    make: ['A statement of the teaching or learning need, with research on it and on similar tools', 'Design goals that say what the tool must do', 'Version 1, used in your classroom by your students or by you', 'Evaluation data: usage, evidence of its effect on learning or teaching, and student or teacher feedback', 'Version 2, with a change log explaining each revision', 'A write-up with findings, analysis, implications and limitations'],
+    extra: '<p class="note" style="margin-top:8px">Check student data privacy before you or your students use any tool, especially one that holds student information. Avoid collecting personal information, and follow district rules on approved apps.</p>',
+    checks: ['Teaching or learning need defined with research', 'Design goals written', 'Version 1 built', 'Privacy and district approval checked', 'Version 1 used in the classroom', 'Evaluation data collected', 'Version 2 built', 'Change log complete', 'Write-up complete', 'Final link submitted'],
   },
 };
-
+ 
 export const formatName = (k) => FORMATS[k]?.name || (k === 'other' ? 'Other approved format' : '');
-
+ 
 export const DATA = ['Pre/post assessment', 'Work samples scored with a rubric', 'Exit tickets', 'Observation notes or tallies', 'Student survey', 'Student reflections or interviews', 'Teaching journal', 'Mentor teacher feedback', 'Tool usage data', 'Search log (literature review)'];
-
+ 
 export const PERMS = ['Mentor teacher agreed', 'Campus administrator informed or agreed', 'Advisor approved the plan', 'IRB question asked and answered', 'District research policy checked'];
-
+ 
 export const RUB = ['My question is focused, open, and answerable in my timeframe.', 'My literature review synthesizes credible, current sources by theme.', 'My implementation is described clearly enough for someone to repeat it.', 'My evidence lines up with my research question.', 'My findings are reported honestly, including surprises.', 'My analysis explains how I made sense of the evidence and connects it to the literature.', 'My implications give teachers specific, practical advice tied to my findings.', 'My limitations are named honestly, with ideas for future work.', 'I protected student privacy and had the permissions I needed.', 'My work is polished: clear writing, APA 7, accessible design.'];
 export const RLV = ['Not yet', 'Getting there', 'Ready'];
-
+ 
 // [week (out of 15, scaled to the semester length), milestone, note]
-export const MS = [[1, 'Choose your format and meet your advisor', 'Bring two or three topic ideas, and leave with an approved direction.'], [2, 'Draft your research question', 'Use the question builder and get feedback.'], [3, 'Search the literature', 'Fill in your synthesis matrix as you read.'], [4, 'Finalize your implementation plan and permissions', 'Mentor teacher, campus, advisor. Ask about IRB before collecting any data.'], [5, 'Draft the literature review', 'Organize it by theme.'], [6, 'Begin implementation and data collection', 'Tool: version 1 in learners\' hands. Literature review: run and log your search.'], [10, 'Finish data collection', 'Tool: revise into version 2.'], [11, 'Analyze your evidence', 'Code themes, compare scores, connect to the literature.'], [12, 'Draft findings, analysis, implications and limitations', ''], [13, 'Send a full draft to your advisor', ''], [14, 'Revise and polish', 'APA 7, accessibility and a privacy check.'], [15, 'Submit and present', '']];
-
+export const MS = [[1, 'Choose your format and meet your advisor', 'Bring two or three topic ideas, and leave with an approved direction.'], [2, 'Draft your research question', 'Use the question builder and get feedback.'], [3, 'Search the literature', 'Fill in your synthesis matrix as you read.'], [4, 'Finalize your implementation plan and permissions', 'Mentor teacher, campus, advisor. Ask about IRB before collecting any data.'], [5, 'Draft the literature review', 'Organize it by theme.'], [6, 'Begin implementation and data collection', 'Tool: start using version 1 in your classroom. Literature review: run and log your search.'], [10, 'Finish data collection', 'Tool: revise into version 2.'], [11, 'Analyze your evidence', 'Code themes, compare scores, connect to the literature.'], [12, 'Draft findings, analysis, implications and limitations', ''], [13, 'Send a full draft to your advisor', ''], [14, 'Revise and polish', 'APA 7, accessibility and a privacy check.'], [15, 'Submit and present', '']];
+ 
 export const STAGES = [['Research question', 'A focused, open question'], ['Literature review', 'Sources synthesized by theme'], ['Implementation', 'Plan, evidence, permissions'], ['Findings and meaning', 'Findings, analysis, implications, limits']];
-
+ 
 // Feedback can be tagged to a part of the plan.
 export const SECTIONS = { general: 'General', question: 'Research question', literature: 'Literature review', implementation: 'Implementation', findings: 'Findings and meaning', deliverable: 'Deliverable' };
-
+ 
 export const BLANK = { v: 1, name: '', format: '', topic: '', rq1: '', rq2: '', why: '', sources: [], themes: '', path: '', context: '', plan: '', data: [], perms: [], findings: '', analysis: '', implications: '', limitations: '', checks: {}, rubric: {}, start: '', weeks: 15, notes: '' };
-
+ 
 export const normalize = (d) => {
   const s = { ...structuredClone(BLANK), ...(d || {}) };
   if (!Array.isArray(s.sources)) s.sources = [];
@@ -64,9 +64,9 @@ export const normalize = (d) => {
   if (!s.rubric || typeof s.rubric !== 'object') s.rubric = {};
   return s;
 };
-
+ 
 const filled = (s) => String(s || '').trim().length >= 15;
-
+ 
 // Returns [question, literature, implementation, findings], each 0–1.
 export function progress(s) {
   s = normalize(s);
@@ -78,3 +78,4 @@ export function progress(s) {
   return [rq, lit, im, fi];
 }
 export const overall = (s) => Math.round(progress(s).reduce((a, b) => a + b, 0) / 4 * 100);
+ 
