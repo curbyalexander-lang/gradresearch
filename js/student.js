@@ -1,10 +1,12 @@
 // Student guide: format finder, question builder, timeline, and the account-backed planner.
-import { db, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, serverTimestamp } from './firebase.js?v=4';
-import { $, esc, watchSession, renderAccount, openAuth, getClass, friendly, fmtDate, tsDate } from './common.js?v=4';
-import { FORMATS, formatName, DATA, PERMS, RUB, RLV, MS, MS_POSTER, DUE, DRAFT, STAGES, SECTIONS, normalize, progress } from './guide-data.js?v=4';
+import { db, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, serverTimestamp } from './firebase.js?v=5';
+import { $, esc, watchSession, renderAccount, openAuth, getClass, friendly, fmtDate, tsDate } from './common.js?v=5';
+import { FORMATS, formatName, DATA, PERMS, RUB, RLV, MS, MS_POSTER, DUE, DRAFT, STAGES, SECTIONS, normalize, progress } from './guide-data.js?v=5';
 
 let state = normalize();
 let session = { user: null, profile: null };
+// Staff can try the planner, but nothing is saved, so they never appear in the student list.
+const STAFF_MSG = 'Preview only: you\'re signed in as staff, so this planner isn\'t saved and you won\'t appear as a student.';
 let loadedFor = null, loadingFor = null, lastLink = '', saveTimer = null, fbUnsub = null;
 const classCache = {};
 
@@ -187,6 +189,7 @@ function change(redraw = true) {
   if (redraw) drawArc();
   if (!loadedFor) return;
   clearTimeout(saveTimer);
+  if (session.profile?.role !== 'student') { $('saveMsg').textContent = STAFF_MSG; return; }
   $('saveMsg').textContent = 'Unsaved changes…';
   saveTimer = setTimeout(save, 1000);
 }
@@ -194,6 +197,7 @@ async function save(retry = true) {
   clearTimeout(saveTimer);
   if (!session.user || !session.profile || loadedFor !== session.user.uid) return;
   const p = session.profile;
+  if (p.role !== 'student') { $('saveMsg').textContent = STAFF_MSG; return; }
   const payload = { ...state, ownerId: session.user.uid, ownerName: p.name, ownerEmail: p.email || session.user.email || '', classId: p.classId || '', professorId: p.professorId || '', updatedAt: serverTimestamp() };
   $('saveMsg').textContent = 'Saving…';
   try {
@@ -295,7 +299,7 @@ watchSession(async (s) => {
     state = normalize(snap.exists() ? snap.data() : {});
     loadedFor = s.user.uid; lastLink = link;
     fill(); $('plf').disabled = false;
-    $('saveMsg').textContent = snap.exists() ? 'Saved to your account' : 'Start filling in your plan; it saves as you type.';
+    $('saveMsg').textContent = s.profile.role !== 'student' ? STAFF_MSG : snap.exists() ? 'Saved to your account' : 'Start filling in your plan; it saves as you type.';
     const d = snap.exists() ? snap.data() : null;
     if (!d || d.classId !== (s.profile.classId || '') || d.professorId !== (s.profile.professorId || '')) save();
   } catch (e) {

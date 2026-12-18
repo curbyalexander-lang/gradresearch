@@ -3,9 +3,9 @@
 import {
   db, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
   onSnapshot, serverTimestamp, writeBatch,
-} from './firebase.js';
-import { $, esc, watchSession, renderAccount, openAuth, friendly, fmtDate, tsDate } from './common.js';
-import { FORMATS, formatName, STAGES, SECTIONS, RUB, RLV, progress, overall, normalize } from './guide-data.js';
+} from './firebase.js?v=5';
+import { $, esc, watchSession, renderAccount, openAuth, friendly, fmtDate, tsDate } from './common.js?v=5';
+import { FORMATS, formatName, STAGES, SECTIONS, RUB, RLV, progress, overall, normalize } from './guide-data.js?v=5';
 
 let me = null, isAdmin = false, started = false;
 const users = {}, plans = {}, classes = {};
@@ -100,10 +100,16 @@ function route() {
 }
 
 /* ---------- data helpers ---------- */
+// Administrators, professors and accounts awaiting professor approval are never listed as students,
+// even if they opened the planner while signed in or have a second account with the same email.
+const STAFF = new Set(['admin', 'professor', 'pending']);
 function students() {
   const ids = new Set();
-  Object.values(users).forEach((u) => { if (u.role === 'student' || !isAdmin) ids.add(u.id); });
-  Object.keys(plans).forEach((id) => { if (!users[id] || users[id].role === 'student') ids.add(id); });
+  const staffEmails = new Set(Object.values(users).filter((u) => STAFF.has(u.role) && u.email).map((u) => u.email.toLowerCase()));
+  if (me?.email) staffEmails.add(me.email.toLowerCase());
+  const staff = (id, email) => id === me?.id || STAFF.has(users[id]?.role) || (!!email && staffEmails.has(String(email).toLowerCase()));
+  Object.values(users).forEach((u) => { if ((u.role === 'student' || !isAdmin) && !staff(u.id, u.email)) ids.add(u.id); });
+  Object.entries(plans).forEach(([id, p]) => { if ((!users[id] || users[id].role === 'student') && !staff(id, users[id]?.email || p.ownerEmail)) ids.add(id); });
   return [...ids].map((id) => {
     const u = users[id] || {}, p = plans[id] || null;
     return { id, name: u.name || p?.ownerName || 'Unknown student', email: u.email || p?.ownerEmail || '', classId: u.classId ?? p?.classId ?? '', plan: p };
