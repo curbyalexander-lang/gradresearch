@@ -270,3 +270,13 @@ tr.row:hover,tr.row:focus-visible{background:var(--soft)}
 .pend p{margin:0}
 .pend small{color:var(--mute)}
 #peopleBody select{min-width:150px}
+
+/* Docket sync */
+.dk{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff}
+.dk.off{opacity:.55}
+.dk-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-weight:400}
+.dk-h small,.dk-l small{color:var(--mute)}
+.dk-l{margin:8px 0 0;padding-left:20px}
+.dk-l li{margin:4px 0}
+.dk-rm{display:flex;gap:6px;align-items:center;font-weight:400;margin-top:4px}
+#vDocket .newclass+.newclass{margin-top:20px}
